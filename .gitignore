@@ -1,0 +1,16 @@
+# 依赖
+node_modules/
+
+# 日志
+*.log
+
+# 临时文件
+/tmp/
+
+# 截图等临时图片
+*.png
+*.jpg
+*.jpeg
+
+# 浏览器数据
+.browser-data/

@@ -1,0 +1,16 @@
+{
+  "name": "tencent-docs-auto",
+  "version": "0.1.0",
+  "description": "基于腾讯文档平台的批量自动化评论/审核工具",
+  "main": "main.js",
+  "scripts": {
+    "start": "node main.js",
+    "lint": "node --check main.js && node --check src/engine/orchestrator.js && node --check src/scenarios/form-comment/index.js"
+  },
+  "dependencies": {
+    "playwright": "^1.44.0"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}

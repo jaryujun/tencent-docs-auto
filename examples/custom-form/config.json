@@ -1,0 +1,40 @@
+{
+  "platform": "tencent-docs",
+  "login": {
+    "dataDir": "~/.tencent-docs-browser",
+    "checkKeywords": ["扫码", "登录", "QR code"],
+    "notifyOnLost": "your-channel-id"
+  },
+  "browser": {
+    "cdpPort": 18800,
+    "headless": true,
+    "viewport": { "width": 1280, "height": 900 }
+  },
+  "scenario": "form-comment",
+  "scenarioConfig": {
+    "url": "https://doc.weixin.qq.com/forms/YOUR_FORM_ID",
+    "extract": {
+      "datePattern": "\\d+月\\d+日",
+      "submitterStrategy": "preceding-line",
+      "submitterContext": 5
+    },
+    "comment": {
+      "generator": "template",
+      "generatorConfig": {
+        "rules": [
+          { "keywords": ["测试", "联调"], "template": "{item}可以先跑一遍自测" },
+          { "keywords": ["组件", "开发"], "template": "{item}写完后先自测一下" }
+        ]
+      },
+      "scope": "all",
+      "skipIfExists": true
+    },
+    "safety": {
+      "maxRetries": 2,
+      "verifySteps": 3,
+      "screenshotOnSend": true,
+      "stopOnMisalignment": true,
+      "expandWaitMs": 4000
+    }
+  }
+}

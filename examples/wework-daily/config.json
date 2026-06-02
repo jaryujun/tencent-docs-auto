@@ -1,0 +1,45 @@
+{
+  "platform": "tencent-docs",
+  "login": {
+    "dataDir": "~/.tencent-docs-browser",
+    "checkKeywords": ["扫码", "登录", "QR code", "微信扫码"],
+    "notifyOnLost": "telegram:8453399981"
+  },
+  "browser": {
+    "cdpPort": 18800,
+    "executablePath": "/home/jiayj/.cache/ms-playwright/chromium-1223/chrome-linux64/chrome",
+    "headless": true,
+    "viewport": { "width": 1280, "height": 900 },
+    "noProxy": true
+  },
+  "scenario": "form-comment",
+  "scenarioConfig": {
+    "url": "https://doc.weixin.qq.com/forms/j/AOoAUAeKAA0ADsA8gbsAOkk0lsrOwMRUj_base?page=6",
+    "extract": {
+      "datePattern": "\\d+月\\d+日",
+      "submitterStrategy": "preceding-line",
+      "submitterContext": 5
+    },
+    "comment": {
+      "generator": "ai",
+      "generatorConfig": {
+        "style": {
+          "maxLength": 1,
+          "tone": "colleague",
+          "avoidWords": ["建议", "前瞻性", "标准化", "沉淀", "体系", "框架"]
+        },
+        "method": "content-specific"
+      },
+      "scope": "all",
+      "skipIfExists": true
+    },
+    "safety": {
+      "maxRetries": 2,
+      "verifySteps": 3,
+      "screenshotOnSend": true,
+      "stopOnMisalignment": true,
+      "expandWaitMs": 4000,
+      "collapseWaitMs": 1000
+    }
+  }
+}
