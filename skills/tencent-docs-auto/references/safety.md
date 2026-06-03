@@ -11,12 +11,16 @@ Before running without `--dry-run`, show the user:
 - target date
 - target scope
 - comments JSON path
+- current user
 - whether scope is `all`
 - `login.dataDir`
 - screenshot directory if configured
 - whether `--auto-delete-on-error` is enabled
+- run-log path
 
 Do not run full-scope comments from an ambiguous request. Ask for an explicit date and scope confirmation.
+
+The project does not call an external AI API. The Agent must write `comments.json` first, then the runtime reads that file.
 
 ## Virtual List Risk Model
 

@@ -20,6 +20,7 @@
     },
     "comment": {
       "generator": "template",
+      "currentUser": "你的姓名",
       "generatorConfig": {
         "rules": [
           { "keywords": ["风险", "阻塞", "延期"], "template": "当前要持续关注风险暴露节奏，避免影响后续整体推进。" },

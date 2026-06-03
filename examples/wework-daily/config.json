@@ -3,18 +3,18 @@
   "login": {
     "dataDir": "~/.tencent-docs-browser",
     "checkKeywords": ["扫码", "登录", "QR code", "微信扫码"],
-    "notifyOnLost": "telegram:8453399981"
+    "notifyOnLost": "your-notify-channel"
   },
   "browser": {
     "cdpPort": 18800,
-    "executablePath": "/home/jiayj/.cache/ms-playwright/chromium-1223/chrome-linux64/chrome",
+    "executablePath": "",
     "headless": true,
     "viewport": { "width": 1280, "height": 900 },
     "noProxy": true
   },
   "scenario": "form-comment",
   "scenarioConfig": {
-    "url": "https://doc.weixin.qq.com/forms/j/AOoAUAeKAA0ADsA8gbsAOkk0lsrOwMRUj_base?page=6",
+    "url": "https://doc.weixin.qq.com/forms/YOUR_FORM_ID",
     "extract": {
       "datePattern": "\\d+月\\d+日",
       "submitterStrategy": "preceding-line",
@@ -23,6 +23,7 @@
     "comment": {
       "generator": "external",
       "externalCommentsPath": "/tmp/tencent-docs-comments.json",
+      "currentUser": "你的姓名",
       "generatorConfig": {
         "style": {
           "maxLength": 1,

@@ -4,7 +4,7 @@
  *
  * Usage:
  *   node main.js --config examples/wework-daily/config.json
- *   node main.js --config examples/wework-daily/config.json --scope "牛俊峰,乔志军" --date "5月29日"
+ *   node main.js --config examples/wework-daily/config.json --scope "张三,李四" --date "5月29日"
  *   node main.js --config examples/wework-daily/config.json --url "https://doc.weixin.qq.com/forms/..."
  */
 

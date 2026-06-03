@@ -1,0 +1,4 @@
+display_name: Tencent Docs Auto
+short_description: Safely generate comments JSON and run Tencent Docs automation through dry-run or confirmed CLI execution.
+default_prompt: |
+  Use the tencent-docs-auto skill. Generate comments.json first, then show the Tencent Docs URL, date, scope, comments path, current user, auto-delete setting, and run-log path before any real execution. The project does not call external AI APIs.

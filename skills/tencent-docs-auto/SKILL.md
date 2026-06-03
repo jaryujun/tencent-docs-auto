@@ -13,6 +13,8 @@ The agent supplies comments. The project does not call an external AI API.
 
 Do not reimplement the browser automation in prompts. Use the project runtime.
 
+Always generate `comments.json` before any real comment-sending command. The runtime must receive comments from that file.
+
 Before any command that can send real comments, show the user:
 
 - config path
@@ -20,10 +22,13 @@ Before any command that can send real comments, show the user:
 - target date
 - target scope
 - comments JSON path
+- current user
 - browser login data directory
 - whether the scope is all users
+- whether auto-delete is enabled
+- run-log path
 
-Then get explicit confirmation. Sending comments is a real write operation and cannot be automatically rolled back by v0.1.
+Then get explicit confirmation. Sending comments is a real write operation. Automatic deletion is limited to current-run comments after strict ownership and freshness checks.
 
 ## Workflow
 
@@ -36,6 +41,7 @@ Then get explicit confirmation. Sending comments is a real write operation and c
    - specified submitters
    - target date override
    - login state check or troubleshooting
+   - `scenarioConfig.comment.currentUser` is set
 4. Run the existing CLI:
 
 ```bash
@@ -83,6 +89,7 @@ Automatic deletion is high risk. Use `--auto-delete-on-error` only after confirm
 - date
 - scope
 - current user
+- comments JSON path
 - run log path
 
 The tool only attempts to delete comments created in the current run.
