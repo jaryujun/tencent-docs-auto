@@ -17,6 +17,54 @@ npm install
 npm start -- --config examples/wework-daily/config.json
 ```
 
+也可以通过 npm CLI 使用：
+
+```bash
+npx tencent-docs-auto --config examples/wework-daily/config.json --url "https://doc.weixin.qq.com/forms/..."
+```
+
+安装 Agent skill：
+
+```bash
+npx skills add https://github.com/jaryujun/tencent-docs-auto --skill tencent-docs-auto
+```
+
+## CLI 参数
+
+```bash
+tencent-docs-auto \
+  --config examples/wework-daily/config.json \
+  --url "https://doc.weixin.qq.com/forms/..." \
+  --comments /tmp/tencent-docs-comments.json \
+  --scope "张三,李四" \
+  --date "6月3日" \
+  --auto-delete-on-error \
+  --run-log /tmp/tencent-docs-auto.jsonl
+```
+
+- `--url` 优先级高于配置文件里的 `scenarioConfig.url`
+- `--comments` 使用 Agent 生成的评论 JSON，优先级高于配置文件里的 `externalCommentsPath`
+- `--auto-delete-on-error` 仅删除本轮刚创建且可安全确认的评论
+- `--no-auto-delete` 可显式关闭自动删除
+- `--run-log` 写入 JSONL 审计日志
+
+## Agent 供稿模式
+
+默认推荐由 Agent 生成评论，项目只负责安全发送、验证和回滚。
+
+`comments.json` 格式：
+
+```json
+[
+  {
+    "name": "张三",
+    "comment": "当前阶段重点还是统一规则口径，减少后续反复调整成本。"
+  }
+]
+```
+
+供稿评论仍会校验 25-40 字、单句、禁词和技术细节。`external` 模式下，某个人没有供稿评论时不会自动生成泛化评论。
+
 ## 架构
 
 ```

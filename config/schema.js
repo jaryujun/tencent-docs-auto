@@ -40,8 +40,8 @@ function validate(config) {
     if (!sc.extract) errors.push('scenarioConfig.extract is required');
     if (!sc.comment) errors.push('scenarioConfig.comment is required');
 
-    if (sc.comment && sc.comment.generator === 'ai' && !sc.comment.generatorConfig?.model) {
-      // AI generator 需要 model 配置，但不报错（可由外部注入）
+    if (sc.comment?.generator === 'external' && !sc.comment.externalCommentsPath) {
+      errors.push('scenarioConfig.comment.externalCommentsPath is required when generator is external');
     }
 
     if (sc.safety) {
@@ -58,6 +58,17 @@ function validate(config) {
   }
   if (config.browser?.executablePath) {
     config.browser.executablePath = resolvePath(config.browser.executablePath);
+  }
+  if (config.scenarioConfig?.comment?.externalCommentsPath) {
+    config.scenarioConfig.comment.externalCommentsPath = resolvePath(config.scenarioConfig.comment.externalCommentsPath);
+  }
+  if (config.rollback) {
+    if (typeof config.rollback.autoDeleteOnError !== 'boolean') {
+      config.rollback.autoDeleteOnError = false;
+    }
+    if (config.rollback.runLogPath) {
+      config.rollback.runLogPath = resolvePath(config.rollback.runLogPath);
+    }
   }
 
   return { valid: errors.length === 0, errors, config };

@@ -22,8 +22,9 @@
       "generator": "template",
       "generatorConfig": {
         "rules": [
-          { "keywords": ["测试", "联调"], "template": "{item}可以先跑一遍自测" },
-          { "keywords": ["组件", "开发"], "template": "{item}写完后先自测一下" }
+          { "keywords": ["风险", "阻塞", "延期"], "template": "当前要持续关注风险暴露节奏，避免影响后续整体推进。" },
+          { "keywords": ["规则", "流程", "配置"], "template": "前期规则沉淀越扎实，后续整体扩展和维护会更加稳定。" },
+          { "keywords": ["并行", "同步", "对接"], "template": "近期并行事项较多，需要持续关注整体推进节奏变化情况。" }
         ]
       },
       "scope": "all",
@@ -36,5 +37,8 @@
       "stopOnMisalignment": true,
       "expandWaitMs": 4000
     }
+  },
+  "rollback": {
+    "autoDeleteOnError": false
   }
 }

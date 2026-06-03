@@ -21,12 +21,15 @@
       "submitterContext": 5
     },
     "comment": {
-      "generator": "ai",
+      "generator": "external",
+      "externalCommentsPath": "/tmp/tencent-docs-comments.json",
       "generatorConfig": {
         "style": {
           "maxLength": 1,
-          "tone": "colleague",
-          "avoidWords": ["建议", "前瞻性", "标准化", "沉淀", "体系", "框架"]
+          "minChars": 25,
+          "maxChars": 40,
+          "tone": "manager",
+          "avoidWords": ["建议先", "可以先", "最好先", "赋能", "闭环", "抓手"]
         },
         "method": "content-specific"
       },
@@ -41,5 +44,8 @@
       "expandWaitMs": 4000,
       "collapseWaitMs": 1000
     }
+  },
+  "rollback": {
+    "autoDeleteOnError": false
   }
 }

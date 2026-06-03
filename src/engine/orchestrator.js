@@ -9,6 +9,9 @@ const SubmitterExtractor = require('../scenarios/form-comment/extractor');
 const VirtualListController = require('../engine/virtual-list');
 const CommentVerifier = require('../engine/verifier');
 const CommentGenerator = require('../engine/generator');
+const CommentRollback = require('../engine/rollback');
+const RunAudit = require('../engine/run-audit');
+const ExternalComments = require('../engine/external-comments');
 
 class Orchestrator {
   constructor(config, logger = console) {
@@ -17,7 +20,17 @@ class Orchestrator {
     this.logger = logger;
     this.vl = new VirtualListController();
     this.extractor = new SubmitterExtractor();
-    this.generator = new CommentGenerator(this.sc.comment?.generatorConfig?.style || {});
+    this.generator = new CommentGenerator(this.sc.comment?.generatorConfig || {});
+    this.externalComments = new ExternalComments(this.generator);
+    if (this.sc.comment?.externalCommentsPath) {
+      this.externalComments.load(this.sc.comment.externalCommentsPath);
+    }
+    this.audit = new RunAudit({
+      logPath: config.rollback?.runLogPath,
+    });
+    this.rollback = new CommentRollback({
+      screenshotDir: config.screenshotDir || '/tmp/tencent-docs-screenshots',
+    });
     this.results = [];
   }
 
@@ -154,14 +167,22 @@ class Orchestrator {
 
     // d. 生成评论
     let commentText;
-    if (commentCfg.generator === 'template' && commentCfg.generatorConfig?.rules) {
+    if (commentCfg.generator === 'external') {
+      commentText = this.externalComments.get(name);
+      if (!commentText) {
+        await this.vl.collapse(page, name, { waitMs: safety.collapseWaitMs ?? 1000 });
+        return { status: 'external_comment_missing', reason: 'Agent供稿缺失' };
+      }
+      if (!this.generator.validate(commentText)) {
+        await this.vl.collapse(page, name, { waitMs: safety.collapseWaitMs ?? 1000 });
+        return { status: 'external_comment_invalid', reason: 'Agent供稿评论不符合风格规则' };
+      }
+    } else if (commentCfg.generator === 'template' && commentCfg.generatorConfig?.rules) {
       commentText = this.generator.generateFromTemplate(reportContent, commentCfg.generatorConfig.rules);
+    } else if (commentCfg.generator === 'management-template') {
+      commentText = this._defaultComment(reportContent);
     }
-    if (!commentText) {
-      // fallback: AI 模式或默认模板
-      commentText = await this.generator.generateFromAI(reportContent, { personName: name });
-    }
-    if (!commentText) {
+    if (!commentText && commentCfg.generator !== 'external') {
       commentText = this._defaultComment(reportContent);
     }
 
@@ -178,6 +199,14 @@ class Orchestrator {
     // g. 定位发送按钮并点击
     const btnResult = await this._findAndClickSendButton(page, name);
     if (btnResult !== 'ok') return { status: 'error', reason: btnResult };
+
+    const sentRecord = this.audit.sent({
+      targetName: name,
+      author: currentUser,
+      commentText,
+      commentPrefix: commentText.substring(0, 10),
+      sentAt: new Date().toISOString(),
+    });
 
     // h. 截图 pre（在点击前，但上面已点，这里简化：点击后截图）
     // 理想应在点击前截图，但流程已合并，post 截图由三步确认负责
@@ -196,15 +225,78 @@ class Orchestrator {
 
       // 错位是最严重异常
       if (verifyResult.steps.step2?.startsWith('mismatch')) {
-        return { status: 'misalignment', screenshotPath: verifyResult.screenshotPath, steps: verifyResult.steps };
+        return await this._handlePostSendFailure(page, {
+          baseStatus: 'misalignment',
+          sentRecord,
+          verifyResult,
+          screenshotPath: verifyResult.screenshotPath,
+        });
       }
-      return { status: 'verify_failed', screenshotPath: verifyResult.screenshotPath, steps: verifyResult.steps };
+      return await this._handlePostSendFailure(page, {
+        baseStatus: 'verify_failed',
+        sentRecord,
+        verifyResult,
+        screenshotPath: verifyResult.screenshotPath,
+      });
     }
+
+    this.audit.verified({
+      targetName: name,
+      author: currentUser,
+      commentText,
+      commentPrefix: commentText.substring(0, 10),
+    });
 
     // j. 收起
     await this.vl.collapse(page, name, { waitMs: safety.collapseWaitMs ?? 1000 });
 
     return { status: 'success', comment: commentText, screenshotPath: verifyResult.screenshotPath };
+  }
+
+  async _handlePostSendFailure(page, opts) {
+    const { baseStatus, sentRecord, verifyResult, screenshotPath } = opts;
+    const baseResult = {
+      status: baseStatus,
+      screenshotPath,
+      steps: verifyResult.steps,
+    };
+
+    if (!this.config.rollback?.autoDeleteOnError) {
+      this.audit.rollback({
+        status: 'delete_skipped_unsafe',
+        reason: 'auto_delete_disabled',
+        targetName: sentRecord.targetName,
+        commentPrefix: sentRecord.commentPrefix,
+      });
+      return baseResult;
+    }
+
+    const rollbackResult = await this.rollback.deleteCurrentRunComment(page, sentRecord);
+    this.audit.rollback({
+      ...rollbackResult,
+      targetName: sentRecord.targetName,
+      commentPrefix: sentRecord.commentPrefix,
+      originalStatus: baseStatus,
+    });
+
+    if (rollbackResult.status === 'deleted_after_error') {
+      return {
+        status: 'deleted_after_error',
+        originalStatus: baseStatus,
+        screenshotPath,
+        rollback: rollbackResult,
+        steps: verifyResult.steps,
+      };
+    }
+
+    return {
+      status: rollbackResult.status,
+      originalStatus: baseStatus,
+      reason: rollbackResult.reason,
+      screenshotPath,
+      rollback: rollbackResult,
+      steps: verifyResult.steps,
+    };
   }
 
   async _checkExistingComment(page, targetName, author) {
@@ -289,12 +381,8 @@ class Orchestrator {
   }
 
   _defaultComment(content) {
-    // fallback: 取第一条工作内容
-    const lines = content.split('\n').filter(l => l.trim().length > 5);
-    if (lines.length > 0) {
-      return `${lines[0].substring(0, 15)}这块可以先跑一遍自测，后面联调省事。`;
-    }
-    return '今日工作记录可以先整理个清单，后面参考起来方便。';
+    return this.generator.generateManagementComment(content)
+      || '当前阶段重点是稳住交付节奏，同时兼顾后续维护成本。';
   }
 
   _generateSummary(date) {
@@ -302,7 +390,11 @@ class Orchestrator {
     const success = this.results.filter(r => r.status === 'success').length;
     const skipped = this.results.filter(r => r.status === 'skipped').length;
     const errors = this.results.filter(r => r.status === 'error').length;
+    const externalMissing = this.results.filter(r => r.status === 'external_comment_missing').length;
+    const externalInvalid = this.results.filter(r => r.status === 'external_comment_invalid').length;
     const misalign = this.results.filter(r => r.status === 'misalignment').length;
+    const deleted = this.results.filter(r => r.status === 'deleted_after_error').length;
+    const deleteFailed = this.results.filter(r => r.status === 'delete_failed' || r.status === 'delete_skipped_unsafe').length;
 
     const lines = this.results.map(r => {
       const icon = r.status === 'success' ? '✅' : r.status === 'skipped' ? '⏭️' : r.status === 'misalignment' ? '❌' : '⚠️';
@@ -314,7 +406,11 @@ class Orchestrator {
       `⚡ 日报评论完成（${date}）`,
       '',
       `提交 ${total} 人，成功 ${success}，跳过 ${skipped}，失败 ${errors}`,
+      externalMissing > 0 ? `Agent供稿缺失 ${externalMissing} 人` : '',
+      externalInvalid > 0 ? `Agent供稿无效 ${externalInvalid} 人` : '',
       misalign > 0 ? `⚠️ 评论错位 ${misalign} 人（需人工确认）` : '',
+      deleted > 0 ? `已自动删除异常评论 ${deleted} 条` : '',
+      deleteFailed > 0 ? `⚠️ 自动删除未完成 ${deleteFailed} 条（需人工确认）` : '',
       '',
       ...lines,
     ].filter(Boolean).join('\n');

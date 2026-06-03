@@ -73,6 +73,30 @@ class FormCommentScenario {
       }
     }
 
+    const rollbackIssues = result.results?.filter(r =>
+      r.status === 'delete_failed' || r.status === 'delete_skipped_unsafe'
+    ) || [];
+    for (const item of rollbackIssues) {
+      const msg = `⚠️ 自动删除未完成：${item.name}\n原因：${item.reason || item.status}\n截图：${item.screenshotPath || '无'}\n请人工确认`;
+      if (this.delivery) {
+        await this.delivery.send(this.notifyTarget, msg);
+      } else {
+        logger.log(msg);
+      }
+    }
+
+    const externalIssues = result.results?.filter(r =>
+      r.status === 'external_comment_missing' || r.status === 'external_comment_invalid'
+    ) || [];
+    for (const item of externalIssues) {
+      const msg = `⚠️ Agent供稿问题：${item.name}\n原因：${item.reason || item.status}\n请修正 comments.json 后重试`;
+      if (this.delivery) {
+        await this.delivery.send(this.notifyTarget, msg);
+      } else {
+        logger.log(msg);
+      }
+    }
+
     return result;
   }
 
