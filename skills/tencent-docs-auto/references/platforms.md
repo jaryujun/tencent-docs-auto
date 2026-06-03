@@ -8,6 +8,12 @@ GitHub install:
 npx skills add https://github.com/jaryujun/tencent-docs-auto --skill tencent-docs-auto
 ```
 
+After installation, set the runtime path when the skill is used outside the repository:
+
+```bash
+export TENCENT_DOCS_AUTO_HOME="/absolute/path/to/tencent-docs-auto"
+```
+
 ## Codex
 
 Install into the user skill directory:

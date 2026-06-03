@@ -27,6 +27,7 @@ The project is configured by JSON files passed to `--config`.
     "comment": {
       "generator": "external",
       "externalCommentsPath": "/tmp/tencent-docs-comments.json",
+      "currentUser": "你的姓名",
       "generatorConfig": {
         "style": {
           "maxLength": 1,
@@ -63,6 +64,7 @@ The project is configured by JSON files passed to `--config`.
 - `scenarioConfig.comment.scope`: use `all` or override with CLI `--scope`.
 - `scenarioConfig.comment.generator`: use `external` for Agent-supplied comments.
 - `scenarioConfig.comment.externalCommentsPath`: JSON array created by the Agent.
+- `scenarioConfig.comment.currentUser`: required display name of the logged-in Tencent Docs user. It is used for ownership checks and current-run deletion safety.
 - `scenarioConfig.safety.stopOnMisalignment`: keep enabled for production use.
 - `rollback.autoDeleteOnError`: defaults to `false`; only enables current-run deletion after verification failure.
 
@@ -134,3 +136,17 @@ node skills/tencent-docs-auto/scripts/run-tencent-docs-auto.mjs \
   --date "6月3日" \
   --dry-run
 ```
+
+## Private Config
+
+Do not edit public examples with real URLs or names. Copy them to ignored local files first:
+
+```bash
+cp examples/wework-daily/config.json examples/wework-daily/config.local.json
+```
+
+Use placeholders in committed files:
+
+- `https://doc.weixin.qq.com/forms/YOUR_FORM_ID`
+- `your-notify-channel`
+- `你的姓名`

@@ -31,7 +31,11 @@
     "skills/tencent-docs-auto/",
     "examples/",
     "docs/",
-    "README.md"
+    "README.md",
+    "CHANGELOG.md",
+    "CONTRIBUTING.md",
+    "SECURITY.md",
+    ".env.example"
   ],
   "publishConfig": {
     "access": "public"

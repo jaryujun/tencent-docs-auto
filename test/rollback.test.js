@@ -36,7 +36,7 @@ function fakePage() {
 
 const record = {
   targetName: '张三',
-  author: '贾彧君',
+  author: '你的姓名',
   commentText: '当前阶段重点还是统一规则口径，减少后续反复调整成本。',
   commentPrefix: '当前阶段重点还',
 };

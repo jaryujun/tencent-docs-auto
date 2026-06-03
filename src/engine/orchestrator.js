@@ -100,7 +100,7 @@ class Orchestrator {
 
       // 7. 逐个评论
       this.logger.log(`[5/7] 开始逐条评论 (${targets.length}人)...`);
-      const currentUser = this.sc.comment?.currentUser || '贾彧君';
+      const currentUser = this._requireCurrentUser();
 
       for (const name of targets) {
         const result = await this._processPerson(page, name, currentUser);
@@ -424,6 +424,14 @@ class Orchestrator {
     const target = new Date(now);
     target.setDate(target.getDate() - offset);
     return `${target.getMonth() + 1}月${target.getDate()}日`;
+  }
+
+  _requireCurrentUser() {
+    const currentUser = this.sc.comment?.currentUser;
+    if (typeof currentUser !== 'string' || currentUser.trim() === '') {
+      throw new Error('scenarioConfig.comment.currentUser 是必填项，用于评论归属验证和自动删除安全检查');
+    }
+    return currentUser.trim();
   }
 
   async _waitForCDP(port, timeout) {
